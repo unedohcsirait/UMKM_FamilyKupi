@@ -436,7 +436,7 @@ const PesananPage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#4A2C0A] uppercase tracking-wider mb-1.5">
-                    Nama Pelanggan / No. Meja (Opsional)
+                    No. Meja
                   </label>
                   <input
                     type="text"
