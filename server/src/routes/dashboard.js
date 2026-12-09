@@ -108,12 +108,13 @@ router.get('/menu-terlaris', async (req, res) => {
     const result = await pool.query(`
       SELECT 
         COALESCE(m.nama_menu, 'Menu Lainnya') as name,
+        m.gambar as gambar,
         SUM(pi.qty)::int as value
       FROM pesanan_item pi
       JOIN pesanan p ON pi.pesanan_id = p.id
       LEFT JOIN menu m ON pi.menu_id = m.id
       WHERE p.status != 'Dibatalkan'
-      GROUP BY m.id, m.nama_menu
+      GROUP BY m.id, m.nama_menu, m.gambar
       ORDER BY value DESC
       LIMIT 5
     `);
@@ -122,6 +123,57 @@ router.get('/menu-terlaris', async (req, res) => {
   } catch (err) {
     console.error('Error fetching menu terlaris:', err);
     res.status(500).json({ error: 'Gagal mengambil data menu terlaris.' });
+  }
+});
+
+// Ensure app_settings table exists for banner storage
+async function ensureSettingsTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key VARCHAR(100) PRIMARY KEY,
+      value TEXT,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )
+  `);
+}
+
+// GET /api/dashboard/banner
+router.get('/banner', async (req, res) => {
+  try {
+    await ensureSettingsTable();
+    const result = await pool.query(
+      'SELECT value FROM app_settings WHERE key = $1',
+      ['dashboard_banner']
+    );
+    res.json({ banner_image: result.rows[0]?.value || null });
+  } catch (err) {
+    console.error('Error fetching dashboard banner:', err);
+    res.status(500).json({ error: 'Gagal mengambil gambar banner dashboard.' });
+  }
+});
+
+// PUT /api/dashboard/banner
+router.put('/banner', async (req, res) => {
+  try {
+    await ensureSettingsTable();
+    const { banner_image } = req.body;
+    const trimmed = typeof banner_image === 'string' ? banner_image.trim() : '';
+
+    if (trimmed) {
+      await pool.query(
+        `INSERT INTO app_settings (key, value, updated_at)
+         VALUES ($1, $2, NOW())
+         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+        ['dashboard_banner', trimmed]
+      );
+      return res.json({ banner_image: trimmed });
+    }
+
+    await pool.query('DELETE FROM app_settings WHERE key = $1', ['dashboard_banner']);
+    res.json({ banner_image: null });
+  } catch (err) {
+    console.error('Error updating dashboard banner:', err);
+    res.status(500).json({ error: 'Gagal menyimpan gambar banner dashboard.' });
   }
 });
 

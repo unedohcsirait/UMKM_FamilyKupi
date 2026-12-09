@@ -26,6 +26,7 @@ export const menu = pgTable('menu', {
   kategori: varchar('kategori', { length: 50 }).notNull(), // 'Makanan', 'Minuman', 'Paket'
   harga: integer('harga').notNull(),
   status: varchar('status', { length: 50 }).default('Tersedia').notNull(), // 'Tersedia', 'Habis'
+  gambar: text('gambar'),
   created_at: timestamp('created_at').defaultNow().notNull(),
   updated_at: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -37,6 +38,7 @@ export const bahan = pgTable('bahan', {
   satuan: varchar('satuan', { length: 50 }).notNull(), // 'kg', 'liter', 'pcs', 'bungkus', 'butir'
   jumlah: numeric('jumlah', { precision: 10, scale: 2 }).default('0').notNull(),
   batas_minimum: numeric('batas_minimum', { precision: 10, scale: 2 }).default('0').notNull(),
+  gambar: text('gambar'),
   created_at: timestamp('created_at').defaultNow().notNull(),
   updated_at: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -78,6 +80,13 @@ export const pengeluaran = pgTable('pengeluaran', {
   keterangan: varchar('keterangan', { length: 255 }).notNull(),
   jumlah: integer('jumlah').notNull(),
   created_at: timestamp('created_at').defaultNow().notNull(),
+});
+
+// 8. App Settings Table
+export const appSettings = pgTable('app_settings', {
+  key: varchar('key', { length: 100 }).primaryKey(),
+  value: text('value'),
+  updated_at: timestamp('updated_at').defaultNow().notNull(),
 });
 
 // Relations

@@ -16,6 +16,7 @@ import { useStore } from '../context/StoreContext';
 import Pagination from '../components/Pagination';
 import EmptyState from '../components/EmptyState';
 import ConfirmationModal from '../components/ConfirmationModal';
+import ImageUploader, { ItemThumbnail, ImagePreviewModal } from '../components/ImageUploader';
 import toast from 'react-hot-toast';
 
 const StokBahanPage = () => {
@@ -32,6 +33,8 @@ const StokBahanPage = () => {
   const [adjustAmount, setAdjustAmount] = useState(1);
   const [adjustType, setAdjustType] = useState('kurang'); // 'tambah' | 'kurang'
   const [bahanToDelete, setBahanToDelete] = useState(null);
+  const [previewBahan, setPreviewBahan] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Form Fields
   const [formData, setFormData] = useState({
@@ -39,6 +42,7 @@ const StokBahanPage = () => {
     satuan: 'kg',
     jumlah: 0,
     batas_minimum: 5,
+    gambar: null,
   });
 
   // Calculate status for each item
@@ -81,6 +85,7 @@ const StokBahanPage = () => {
       satuan: 'kg',
       jumlah: 10,
       batas_minimum: 5,
+      gambar: null,
     });
     setIsFormModalOpen(true);
   };
@@ -92,25 +97,35 @@ const StokBahanPage = () => {
       satuan: item.satuan,
       jumlah: item.jumlah,
       batas_minimum: item.batas_minimum,
+      gambar: item.gambar || null,
     });
     setIsFormModalOpen(true);
   };
 
-  const handleSubmitForm = (e) => {
+  const handleSubmitForm = async (e) => {
     e.preventDefault();
     if (!formData.nama_bahan.trim()) {
       toast.error('Nama bahan tidak boleh kosong!');
       return;
     }
 
-    if (editingBahan) {
-      updateBahan(editingBahan.id, formData);
-      toast.success(`Bahan "${formData.nama_bahan}" berhasil diperbarui!`);
-    } else {
-      addBahan(formData);
-      toast.success(`Bahan "${formData.nama_bahan}" berhasil ditambahkan!`);
+    setIsSaving(true);
+    try {
+      const payload = {
+        ...formData,
+        gambar: formData.gambar || null,
+      };
+      if (editingBahan) {
+        await updateBahan(editingBahan.id, payload);
+        toast.success(`Bahan "${formData.nama_bahan}" berhasil diperbarui!`);
+      } else {
+        await addBahan(payload);
+        toast.success(`Bahan "${formData.nama_bahan}" berhasil ditambahkan!`);
+      }
+      setIsFormModalOpen(false);
+    } finally {
+      setIsSaving(false);
     }
-    setIsFormModalOpen(false);
   };
 
   const handleOpenQuickAdjust = (item, type) => {
@@ -260,6 +275,7 @@ const StokBahanPage = () => {
             <thead>
               <tr className="bg-[#FFF5E6] border-b border-amber-200/80 text-[#4A2C0A] font-bold">
                 <th className="py-3.5 px-4 w-12 text-center">No</th>
+                <th className="py-3.5 px-4 w-20 text-center">Gambar</th>
                 <th className="py-3.5 px-4">Nama Bahan</th>
                 <th className="py-3.5 px-4">Satuan</th>
                 <th className="py-3.5 px-4">Jumlah Stok</th>
@@ -278,6 +294,17 @@ const StokBahanPage = () => {
                   return (
                     <tr key={item.id} className="hover:bg-amber-50/30 transition-colors">
                       <td className="py-3.5 px-4 text-center text-gray-400 font-semibold">{no}</td>
+                      <td className="py-2.5 px-4">
+                        <div className="flex items-center justify-center">
+                          <ItemThumbnail
+                            src={item.gambar}
+                            alt={item.nama_bahan}
+                            fallbackIcon={Package}
+                            onPreview={() => setPreviewBahan(item)}
+                            onUploadClick={() => handleOpenEdit(item)}
+                          />
+                        </div>
+                      </td>
                       <td className="py-3.5 px-4 font-bold text-[#4A2C0A] whitespace-nowrap">
                         {item.nama_bahan}
                       </td>
@@ -340,7 +367,7 @@ const StokBahanPage = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan="8" className="p-8">
+                  <td colSpan="9" className="p-8">
                     <EmptyState
                       icon={Package}
                       title="Tidak Ada Bahan Ditemukan"
@@ -367,8 +394,8 @@ const StokBahanPage = () => {
       {/* Modal Add / Edit Bahan */}
       {isFormModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-amber-200 overflow-hidden">
-            <div className="p-5 border-b border-amber-100 bg-[#FFF5E6] flex items-center justify-between">
+          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-amber-200 overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="p-5 border-b border-amber-100 bg-[#FFF5E6] flex items-center justify-between flex-shrink-0">
               <div className="flex items-center space-x-2.5">
                 <div className="p-2 bg-[#E8913A] text-white rounded-xl">
                   <Package className="w-5 h-5" />
@@ -377,7 +404,7 @@ const StokBahanPage = () => {
                   <h3 className="font-extrabold text-base text-[#4A2C0A]">
                     {editingBahan ? 'Edit Bahan Baku' : 'Tambah Bahan Baku Baru'}
                   </h3>
-                  <p className="text-xs text-gray-500">Kelola informasi stok bahan dapur</p>
+                  <p className="text-xs text-gray-500">Kelola informasi & foto stok bahan dapur</p>
                 </div>
               </div>
               <button
@@ -388,7 +415,13 @@ const StokBahanPage = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmitForm} className="p-5 space-y-4">
+            <form onSubmit={handleSubmitForm} className="p-5 space-y-4 overflow-y-auto">
+              <ImageUploader
+                label="Foto Bahan Baku"
+                value={formData.gambar}
+                onChange={(gambar) => setFormData((prev) => ({ ...prev, gambar }))}
+              />
+
               <div>
                 <label className="block text-xs font-bold text-[#4A2C0A] uppercase tracking-wider mb-1.5">
                   Nama Bahan Baku
@@ -464,15 +497,24 @@ const StokBahanPage = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 text-xs font-bold text-white bg-[#E8913A] hover:bg-[#D57C26] rounded-xl shadow-md transition-all"
+                  disabled={isSaving}
+                  className="px-5 py-2.5 text-xs font-bold text-white bg-[#E8913A] hover:bg-[#D57C26] rounded-xl shadow-md transition-all disabled:opacity-50"
                 >
-                  {editingBahan ? 'Simpan Perubahan' : 'Tambah Bahan'}
+                  {isSaving ? 'Menyimpan...' : editingBahan ? 'Simpan Perubahan' : 'Tambah Bahan'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      {/* Image Preview Lightbox Modal */}
+      <ImagePreviewModal
+        imageUrl={previewBahan?.gambar}
+        title={previewBahan?.nama_bahan}
+        onClose={() => setPreviewBahan(null)}
+        onEdit={previewBahan ? () => handleOpenEdit(previewBahan) : undefined}
+      />
 
       {/* Modal Quick Adjust (Kurangi / Tambah Stok) */}
       {quickAdjustBahan && (

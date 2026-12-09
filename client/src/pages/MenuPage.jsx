@@ -16,6 +16,7 @@ import { formatRupiah } from '../utils/formatters';
 import Pagination from '../components/Pagination';
 import EmptyState from '../components/EmptyState';
 import ConfirmationModal from '../components/ConfirmationModal';
+import ImageUploader, { ItemThumbnail, ImagePreviewModal } from '../components/ImageUploader';
 import toast from 'react-hot-toast';
 
 const MenuPage = () => {
@@ -30,6 +31,8 @@ const MenuPage = () => {
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [itemToDelete, setItemToDelete] = useState(null);
+  const [previewItem, setPreviewItem] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -37,6 +40,7 @@ const MenuPage = () => {
     kategori: 'Makanan',
     harga: '',
     status: 'Tersedia',
+    gambar: null,
   });
 
   // Filtered Menu List
@@ -68,6 +72,7 @@ const MenuPage = () => {
       kategori: 'Makanan',
       harga: '',
       status: 'Tersedia',
+      gambar: null,
     });
     setIsFormModalOpen(true);
   };
@@ -79,31 +84,39 @@ const MenuPage = () => {
       kategori: item.kategori,
       harga: item.harga,
       status: item.status,
+      gambar: item.gambar || null,
     });
     setIsFormModalOpen(true);
   };
 
-  const handleSubmitForm = (e) => {
+  const handleSubmitForm = async (e) => {
     e.preventDefault();
     if (!formData.nama_menu.trim() || !formData.harga) {
       toast.error('Nama menu dan harga tidak boleh kosong!');
       return;
     }
 
-    if (editingItem) {
-      updateMenu(editingItem.id, {
-        ...formData,
-        harga: Number(formData.harga),
-      });
-      toast.success(`Menu "${formData.nama_menu}" berhasil diperbarui!`);
-    } else {
-      addMenu({
-        ...formData,
-        harga: Number(formData.harga),
-      });
-      toast.success(`Menu "${formData.nama_menu}" berhasil ditambahkan!`);
+    setIsSaving(true);
+    try {
+      if (editingItem) {
+        await updateMenu(editingItem.id, {
+          ...formData,
+          harga: Number(formData.harga),
+          gambar: formData.gambar || null,
+        });
+        toast.success(`Menu "${formData.nama_menu}" berhasil diperbarui!`);
+      } else {
+        await addMenu({
+          ...formData,
+          harga: Number(formData.harga),
+          gambar: formData.gambar || null,
+        });
+        toast.success(`Menu "${formData.nama_menu}" berhasil ditambahkan!`);
+      }
+      setIsFormModalOpen(false);
+    } finally {
+      setIsSaving(false);
     }
-    setIsFormModalOpen(false);
   };
 
   const handleToggleStatus = (item) => {
@@ -211,6 +224,7 @@ const MenuPage = () => {
             <thead>
               <tr className="bg-[#FFF5E6] border-b border-amber-200/80 text-[#4A2C0A] font-bold">
                 <th className="py-3.5 px-4 w-12 text-center">No</th>
+                <th className="py-3.5 px-4 w-20 text-center">Gambar</th>
                 <th className="py-3.5 px-4">Nama Menu</th>
                 <th className="py-3.5 px-4">Kategori</th>
                 <th className="py-3.5 px-4">Harga</th>
@@ -228,6 +242,17 @@ const MenuPage = () => {
                   return (
                     <tr key={item.id} className="hover:bg-amber-50/30 transition-colors">
                       <td className="py-3.5 px-4 text-center text-gray-400 font-semibold">{no}</td>
+                      <td className="py-2.5 px-4">
+                        <div className="flex items-center justify-center">
+                          <ItemThumbnail
+                            src={item.gambar}
+                            alt={item.nama_menu}
+                            fallbackIcon={UtensilsCrossed}
+                            onPreview={() => setPreviewItem(item)}
+                            onUploadClick={() => handleOpenEdit(item)}
+                          />
+                        </div>
+                      </td>
                       <td className="py-3.5 px-4 font-bold text-[#4A2C0A] whitespace-nowrap">
                         {item.nama_menu}
                       </td>
@@ -288,7 +313,7 @@ const MenuPage = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan="7" className="p-8">
+                  <td colSpan="8" className="p-8">
                     <EmptyState
                       icon={UtensilsCrossed}
                       title="Tidak Ada Menu Ditemukan"
@@ -315,8 +340,8 @@ const MenuPage = () => {
       {/* Modal Add / Edit Menu */}
       {isFormModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-amber-200 overflow-hidden">
-            <div className="p-5 border-b border-amber-100 bg-[#FFF5E6] flex items-center justify-between">
+          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-amber-200 overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="p-5 border-b border-amber-100 bg-[#FFF5E6] flex items-center justify-between flex-shrink-0">
               <div className="flex items-center space-x-2.5">
                 <div className="p-2 bg-[#E8913A] text-white rounded-xl">
                   <UtensilsCrossed className="w-5 h-5" />
@@ -325,7 +350,7 @@ const MenuPage = () => {
                   <h3 className="font-extrabold text-base text-[#4A2C0A]">
                     {editingItem ? 'Edit Menu Warung' : 'Tambah Menu Baru'}
                   </h3>
-                  <p className="text-xs text-gray-500">Atur rincian makanan, minuman, atau paket</p>
+                  <p className="text-xs text-gray-500">Atur rincian & foto makanan, minuman, atau paket</p>
                 </div>
               </div>
               <button
@@ -336,7 +361,13 @@ const MenuPage = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmitForm} className="p-5 space-y-4">
+            <form onSubmit={handleSubmitForm} className="p-5 space-y-4 overflow-y-auto">
+              <ImageUploader
+                label="Foto Menu"
+                value={formData.gambar}
+                onChange={(gambar) => setFormData((prev) => ({ ...prev, gambar }))}
+              />
+
               <div>
                 <label className="block text-xs font-bold text-[#4A2C0A] uppercase tracking-wider mb-1.5">
                   Nama Menu
@@ -408,15 +439,24 @@ const MenuPage = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 text-xs font-bold text-white bg-[#E8913A] hover:bg-[#D57C26] rounded-xl shadow-md transition-all"
+                  disabled={isSaving}
+                  className="px-5 py-2.5 text-xs font-bold text-white bg-[#E8913A] hover:bg-[#D57C26] rounded-xl shadow-md transition-all disabled:opacity-50"
                 >
-                  {editingItem ? 'Simpan Perubahan' : 'Tambah Menu'}
+                  {isSaving ? 'Menyimpan...' : editingItem ? 'Simpan Perubahan' : 'Tambah Menu'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      {/* Image Preview Lightbox Modal */}
+      <ImagePreviewModal
+        imageUrl={previewItem?.gambar}
+        title={previewItem?.nama_menu}
+        onClose={() => setPreviewItem(null)}
+        onEdit={previewItem ? () => handleOpenEdit(previewItem) : undefined}
+      />
 
       {/* Delete Confirmation Modal */}
       <ConfirmationModal

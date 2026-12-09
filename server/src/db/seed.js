@@ -22,75 +22,87 @@ export async function seedDatabase() {
 
     // 2. Seed Menu
     const menuItems = [
-      { nama_menu: 'Nasi Ayam Penyet', kategori: 'Makanan', harga: 18000, status: 'Tersedia' },
-      { nama_menu: 'Nasi Ayam Cabe Ijo', kategori: 'Makanan', harga: 18000, status: 'Tersedia' },
-      { nama_menu: 'Nasi Ayam Geprek', kategori: 'Makanan', harga: 17000, status: 'Tersedia' },
-      { nama_menu: 'Nasi Ayam Bakar', kategori: 'Makanan', harga: 20000, status: 'Tersedia' },
-      { nama_menu: 'Mie Goreng', kategori: 'Makanan', harga: 13000, status: 'Tersedia' },
-      { nama_menu: 'Mie Rebus', kategori: 'Makanan', harga: 13000, status: 'Tersedia' },
-      { nama_menu: 'Nasi Goreng', kategori: 'Makanan', harga: 15000, status: 'Tersedia' },
-      { nama_menu: 'Sop Iga', kategori: 'Makanan', harga: 25000, status: 'Tersedia' },
-      { nama_menu: 'Ketoprak', kategori: 'Makanan', harga: 12000, status: 'Tersedia' },
-      { nama_menu: 'Nasi Kuah', kategori: 'Makanan', harga: 12000, status: 'Tersedia' },
-      { nama_menu: 'Indomie', kategori: 'Makanan', harga: 10000, status: 'Tersedia' },
-      { nama_menu: 'Nasi Putih', kategori: 'Makanan', harga: 5000, status: 'Tersedia' },
-      { nama_menu: 'Teh Dingin', kategori: 'Minuman', harga: 5000, status: 'Tersedia' },
-      { nama_menu: 'Kopi', kategori: 'Minuman', harga: 7000, status: 'Tersedia' },
-      { nama_menu: 'Es Jeruk', kategori: 'Minuman', harga: 8000, status: 'Tersedia' },
-      { nama_menu: 'Es Teh', kategori: 'Minuman', harga: 5000, status: 'Tersedia' },
-      { nama_menu: 'Air Mineral', kategori: 'Minuman', harga: 4000, status: 'Tersedia' },
-      { nama_menu: 'Paket Hemat Anak Kuliah', kategori: 'Paket', harga: 15000, status: 'Tersedia' },
+      { nama_menu: 'Nasi Ayam Penyet', kategori: 'Makanan', harga: 18000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Nasi Ayam Cabe Ijo', kategori: 'Makanan', harga: 18000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Nasi Ayam Geprek', kategori: 'Makanan', harga: 17000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Nasi Ayam Bakar', kategori: 'Makanan', harga: 20000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Mie Goreng', kategori: 'Makanan', harga: 13000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Mie Rebus', kategori: 'Makanan', harga: 13000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Nasi Goreng', kategori: 'Makanan', harga: 15000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Sop Iga', kategori: 'Makanan', harga: 25000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Ketoprak', kategori: 'Makanan', harga: 12000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Nasi Kuah', kategori: 'Makanan', harga: 12000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Indomie', kategori: 'Makanan', harga: 10000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1612927601601-6638404737ce?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Nasi Putih', kategori: 'Makanan', harga: 5000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Teh Dingin', kategori: 'Minuman', harga: 5000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Kopi', kategori: 'Minuman', harga: 7000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Es Jeruk', kategori: 'Minuman', harga: 8000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Es Teh', kategori: 'Minuman', harga: 5000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1499638673689-79a0b5115d87?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Air Mineral', kategori: 'Minuman', harga: 4000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=300&h=300&fit=crop&q=80' },
+      { nama_menu: 'Paket Hemat Anak Kuliah', kategori: 'Paket', harga: 15000, status: 'Tersedia', gambar: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300&h=300&fit=crop&q=80' },
     ];
 
     const menuCount = await client.query('SELECT COUNT(*) FROM menu');
     if (parseInt(menuCount.rows[0].count) === 0) {
       for (const m of menuItems) {
         await client.query(
-          'INSERT INTO menu (nama_menu, kategori, harga, status) VALUES ($1, $2, $3, $4)',
-          [m.nama_menu, m.kategori, m.harga, m.status]
+          'INSERT INTO menu (nama_menu, kategori, harga, status, gambar) VALUES ($1, $2, $3, $4, $5)',
+          [m.nama_menu, m.kategori, m.harga, m.status, m.gambar]
         );
       }
       console.log(`🍽️ ${menuItems.length} menu berhasil di-seed.`);
     } else {
-      console.log('🍽️ Menu sudah ada, melewati seed menu.');
+      for (const m of menuItems) {
+        await client.query(
+          'UPDATE menu SET gambar = $1 WHERE nama_menu = $2 AND (gambar IS NULL OR gambar = \'\')',
+          [m.gambar, m.nama_menu]
+        );
+      }
+      console.log('🍽️ Menu sudah ada, gambar default dilengkapi jika belum ada.');
     }
 
     // 3. Seed Bahan (Stok)
     const bahanItems = [
-      { nama_bahan: 'Beras', satuan: 'kg', jumlah: 25, batas_minimum: 10 },
-      { nama_bahan: 'Ayam', satuan: 'kg', jumlah: 3.5, batas_minimum: 5 }, // Menipis
-      { nama_bahan: 'Mie Instan', satuan: 'pcs', jumlah: 45, batas_minimum: 20 },
-      { nama_bahan: 'Minyak Goreng', satuan: 'liter', jumlah: 12, batas_minimum: 5 },
-      { nama_bahan: 'Gula Pasir', satuan: 'kg', jumlah: 8, batas_minimum: 4 },
-      { nama_bahan: 'Kopi Bubuk', satuan: 'bungkus', jumlah: 3, batas_minimum: 5 }, // Menipis
-      { nama_bahan: 'Teh Celup', satuan: 'pcs', jumlah: 30, batas_minimum: 15 },
-      { nama_bahan: 'Jeruk', satuan: 'kg', jumlah: 10, batas_minimum: 5 },
-      { nama_bahan: 'Telur', satuan: 'butir', jumlah: 50, batas_minimum: 25 },
-      { nama_bahan: 'Bawang Merah', satuan: 'kg', jumlah: 6, batas_minimum: 3 },
-      { nama_bahan: 'Bawang Putih', satuan: 'kg', jumlah: 5, batas_minimum: 3 },
-      { nama_bahan: 'Cabai Merah', satuan: 'kg', jumlah: 7, batas_minimum: 4 },
-      { nama_bahan: 'Cabai Rawit', satuan: 'kg', jumlah: 2, batas_minimum: 3 }, // Menipis
-      { nama_bahan: 'Garam', satuan: 'bungkus', jumlah: 8, batas_minimum: 5 },
-      { nama_bahan: 'Kecap Manis', satuan: 'botol', jumlah: 9, batas_minimum: 4 },
-      { nama_bahan: 'Saus Sambal', satuan: 'botol', jumlah: 7, batas_minimum: 4 },
-      { nama_bahan: 'Gas LPG 3kg', satuan: 'tabung', jumlah: 1, batas_minimum: 2 }, // Menipis
-      { nama_bahan: 'Iga Sapi', satuan: 'kg', jumlah: 6, batas_minimum: 3 },
-      { nama_bahan: 'Tahu', satuan: 'pcs', jumlah: 35, batas_minimum: 20 },
-      { nama_bahan: 'Tempe', satuan: 'pcs', jumlah: 25, batas_minimum: 15 },
-      { nama_bahan: 'Air Galon', satuan: 'galon', jumlah: 5, batas_minimum: 3 },
+      { nama_bahan: 'Beras', satuan: 'kg', jumlah: 25, batas_minimum: 10, gambar: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Ayam', satuan: 'kg', jumlah: 3.5, batas_minimum: 5, gambar: 'https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=300&h=300&fit=crop&q=80' }, // Menipis
+      { nama_bahan: 'Mie Instan', satuan: 'pcs', jumlah: 45, batas_minimum: 20, gambar: 'https://images.unsplash.com/photo-1612927601601-6638404737ce?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Minyak Goreng', satuan: 'liter', jumlah: 12, batas_minimum: 5, gambar: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Gula Pasir', satuan: 'kg', jumlah: 8, batas_minimum: 4, gambar: 'https://images.unsplash.com/photo-1581441363689-1f3c3c414635?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Kopi Bubuk', satuan: 'bungkus', jumlah: 3, batas_minimum: 5, gambar: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=300&h=300&fit=crop&q=80' }, // Menipis
+      { nama_bahan: 'Teh Celup', satuan: 'pcs', jumlah: 30, batas_minimum: 15, gambar: 'https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Jeruk', satuan: 'kg', jumlah: 10, batas_minimum: 5, gambar: 'https://images.unsplash.com/photo-1582979512210-99b6a53386f9?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Telur', satuan: 'butir', jumlah: 50, batas_minimum: 25, gambar: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Bawang Merah', satuan: 'kg', jumlah: 6, batas_minimum: 3, gambar: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Bawang Putih', satuan: 'kg', jumlah: 5, batas_minimum: 3, gambar: 'https://images.unsplash.com/photo-1540148426945-6cf22a6b2383?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Cabai Merah', satuan: 'kg', jumlah: 7, batas_minimum: 4, gambar: 'https://images.unsplash.com/photo-1588252303782-cb80119abd6d?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Cabai Rawit', satuan: 'kg', jumlah: 2, batas_minimum: 3, gambar: 'https://images.unsplash.com/photo-1526346698789-22fd84314424?w=300&h=300&fit=crop&q=80' }, // Menipis
+      { nama_bahan: 'Garam', satuan: 'bungkus', jumlah: 8, batas_minimum: 5, gambar: 'https://images.unsplash.com/photo-1518110925495-5fe2fda0442c?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Kecap Manis', satuan: 'botol', jumlah: 9, batas_minimum: 4, gambar: 'https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Saus Sambal', satuan: 'botol', jumlah: 7, batas_minimum: 4, gambar: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Gas LPG 3kg', satuan: 'tabung', jumlah: 1, batas_minimum: 2, gambar: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=300&h=300&fit=crop&q=80' }, // Menipis
+      { nama_bahan: 'Iga Sapi', satuan: 'kg', jumlah: 6, batas_minimum: 3, gambar: 'https://images.unsplash.com/photo-1603048297172-c92544798d5a?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Tahu', satuan: 'pcs', jumlah: 35, batas_minimum: 20, gambar: 'https://images.unsplash.com/photo-1546069901-d5bfd2cbfb1f?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Tempe', satuan: 'pcs', jumlah: 25, batas_minimum: 15, gambar: 'https://images.unsplash.com/photo-1628773822503-930a7eaecf80?w=300&h=300&fit=crop&q=80' },
+      { nama_bahan: 'Air Galon', satuan: 'galon', jumlah: 5, batas_minimum: 3, gambar: 'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=300&h=300&fit=crop&q=80' },
     ];
 
     const bahanCount = await client.query('SELECT COUNT(*) FROM bahan');
     if (parseInt(bahanCount.rows[0].count) === 0) {
       for (const b of bahanItems) {
         await client.query(
-          'INSERT INTO bahan (nama_bahan, satuan, jumlah, batas_minimum) VALUES ($1, $2, $3, $4)',
-          [b.nama_bahan, b.satuan, b.jumlah, b.batas_minimum]
+          'INSERT INTO bahan (nama_bahan, satuan, jumlah, batas_minimum, gambar) VALUES ($1, $2, $3, $4, $5)',
+          [b.nama_bahan, b.satuan, b.jumlah, b.batas_minimum, b.gambar]
         );
       }
       console.log(`📦 ${bahanItems.length} bahan baku berhasil di-seed (dengan 4 status menipis).`);
     } else {
-      console.log('📦 Bahan baku sudah ada, melewati seed bahan.');
+      for (const b of bahanItems) {
+        await client.query(
+          'UPDATE bahan SET gambar = $1 WHERE nama_bahan = $2 AND (gambar IS NULL OR gambar = \'\')',
+          [b.gambar, b.nama_bahan]
+        );
+      }
+      console.log('📦 Bahan baku sudah ada, gambar default dilengkapi jika belum ada.');
     }
 
     // 4. Seed Pengeluaran (18 records in 7 days)

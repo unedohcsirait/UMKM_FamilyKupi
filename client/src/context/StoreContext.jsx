@@ -15,7 +15,12 @@ export const StoreProvider = ({ children }) => {
   const [menu, setMenu] = useState(() => {
     try {
       const saved = localStorage.getItem('family_kupi_menu');
-      return saved ? JSON.parse(saved) : initialMenu;
+      if (!saved) return initialMenu;
+      const parsed = JSON.parse(saved);
+      const seedMap = Object.fromEntries(initialMenu.map((m) => [m.nama_menu, m.gambar]));
+      return parsed.map((item) =>
+        item.gambar === undefined ? { ...item, gambar: seedMap[item.nama_menu] || null } : item
+      );
     } catch {
       return initialMenu;
     }
@@ -24,7 +29,12 @@ export const StoreProvider = ({ children }) => {
   const [bahan, setBahan] = useState(() => {
     try {
       const saved = localStorage.getItem('family_kupi_bahan');
-      return saved ? JSON.parse(saved) : initialBahan;
+      if (!saved) return initialBahan;
+      const parsed = JSON.parse(saved);
+      const seedMap = Object.fromEntries(initialBahan.map((b) => [b.nama_bahan, b.gambar]));
+      return parsed.map((item) =>
+        item.gambar === undefined ? { ...item, gambar: seedMap[item.nama_bahan] || null } : item
+      );
     } catch {
       return initialBahan;
     }
@@ -57,18 +67,27 @@ export const StoreProvider = ({ children }) => {
     }
   });
 
+  const [dashboardBanner, setDashboardBanner] = useState(() => {
+    try {
+      return localStorage.getItem('family_kupi_dashboard_banner') || null;
+    } catch {
+      return null;
+    }
+  });
+
   const [isBackendConnected, setIsBackendConnected] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   // Fetch initial data from Backend API
   const refreshFromBackend = useCallback(async () => {
     try {
-      const [menuData, bahanData, pesananData, pengeluaranData, pemasukanData] = await Promise.all([
+      const [menuData, bahanData, pesananData, pengeluaranData, pemasukanData, bannerData] = await Promise.all([
         api.menu.getAll().catch(() => null),
         api.bahan.getAll().catch(() => null),
         api.pesanan.getAll().catch(() => null),
         api.pengeluaran.getAll().catch(() => null),
         api.pemasukan.getAll().catch(() => null),
+        api.dashboard.getBanner().catch(() => undefined),
       ]);
 
       if (menuData && Array.isArray(menuData)) {
@@ -89,6 +108,9 @@ export const StoreProvider = ({ children }) => {
         const manualOnly = pemasukanData.filter((p) => !p.pesanan_id && p.sumber !== 'Penjualan');
         setPemasukanManual(manualOnly);
       }
+      if (bannerData !== undefined && bannerData !== null) {
+        setDashboardBanner(bannerData.banner_image || null);
+      }
     } catch (err) {
       console.warn('Could not connect to live backend, using local store:', err);
     } finally {
@@ -102,11 +124,19 @@ export const StoreProvider = ({ children }) => {
 
   // Save to localStorage as backup
   useEffect(() => {
-    localStorage.setItem('family_kupi_menu', JSON.stringify(menu));
+    try {
+      localStorage.setItem('family_kupi_menu', JSON.stringify(menu));
+    } catch (err) {
+      console.warn('Could not save menu to localStorage:', err);
+    }
   }, [menu]);
 
   useEffect(() => {
-    localStorage.setItem('family_kupi_bahan', JSON.stringify(bahan));
+    try {
+      localStorage.setItem('family_kupi_bahan', JSON.stringify(bahan));
+    } catch (err) {
+      console.warn('Could not save bahan to localStorage:', err);
+    }
   }, [bahan]);
 
   useEffect(() => {
@@ -120,6 +150,18 @@ export const StoreProvider = ({ children }) => {
   useEffect(() => {
     localStorage.setItem('family_kupi_pemasukan_manual', JSON.stringify(pemasukanManual));
   }, [pemasukanManual]);
+
+  useEffect(() => {
+    try {
+      if (dashboardBanner) {
+        localStorage.setItem('family_kupi_dashboard_banner', dashboardBanner);
+      } else {
+        localStorage.removeItem('family_kupi_dashboard_banner');
+      }
+    } catch (err) {
+      console.warn('Could not save dashboard banner to localStorage:', err);
+    }
+  }, [dashboardBanner]);
 
   // Combined Pemasukan (from Pesanan Selesai + Manual)
   const pemasukan = useMemo(() => {
@@ -165,6 +207,7 @@ export const StoreProvider = ({ children }) => {
         id: newId,
         ...item,
         harga: Number(item.harga),
+        gambar: item.gambar || null,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
@@ -181,7 +224,13 @@ export const StoreProvider = ({ children }) => {
       setMenu((prev) =>
         prev.map((m) =>
           m.id === id
-            ? { ...m, ...updatedData, harga: Number(updatedData.harga ?? m.harga), updated_at: new Date().toISOString() }
+            ? {
+                ...m,
+                ...updatedData,
+                harga: Number(updatedData.harga ?? m.harga),
+                gambar: updatedData.gambar !== undefined ? (updatedData.gambar || null) : m.gambar,
+                updated_at: new Date().toISOString(),
+              }
             : m
         )
       );
@@ -217,6 +266,7 @@ export const StoreProvider = ({ children }) => {
         ...item,
         jumlah: Number(item.jumlah),
         batas_minimum: Number(item.batas_minimum),
+        gambar: item.gambar || null,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
@@ -238,6 +288,7 @@ export const StoreProvider = ({ children }) => {
                 ...updatedData,
                 jumlah: Number(updatedData.jumlah ?? b.jumlah),
                 batas_minimum: Number(updatedData.batas_minimum ?? b.batas_minimum),
+                gambar: updatedData.gambar !== undefined ? (updatedData.gambar || null) : b.gambar,
                 updated_at: new Date().toISOString(),
               }
             : b
@@ -413,6 +464,21 @@ export const StoreProvider = ({ children }) => {
     setPengeluaran((prev) => prev.filter((p) => p.id !== id));
   };
 
+  // Dashboard Banner
+  const updateDashboardBanner = async (newBanner) => {
+    const normalized = newBanner || null;
+    try {
+      const res = await api.dashboard.updateBanner(normalized);
+      const savedBanner = res?.banner_image ?? normalized;
+      setDashboardBanner(savedBanner);
+      return savedBanner;
+    } catch (err) {
+      console.warn('API updateDashboardBanner failed, updating locally:', err);
+      setDashboardBanner(normalized);
+      return normalized;
+    }
+  };
+
   return (
     <StoreContext.Provider
       value={{
@@ -422,11 +488,13 @@ export const StoreProvider = ({ children }) => {
         pengeluaran,
         pemasukanManual,
         pemasukan,
+        dashboardBanner,
         stokAlertCount,
         isBackendConnected,
         isLoading,
         refreshFromBackend,
         // Methods
+        updateDashboardBanner,
         addMenu,
         updateMenu,
         deleteMenu,

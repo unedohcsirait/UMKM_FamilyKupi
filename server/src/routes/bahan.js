@@ -17,20 +17,21 @@ router.get('/', async (req, res) => {
 // POST /api/bahan
 router.post('/', async (req, res) => {
   try {
-    const { nama_bahan, satuan, jumlah, batas_minimum } = req.body;
+    const { nama_bahan, satuan, jumlah, batas_minimum, gambar } = req.body;
     if (!nama_bahan || !satuan) {
       return res.status(400).json({ error: 'Nama bahan dan satuan wajib diisi.' });
     }
 
     const result = await pool.query(
-      `INSERT INTO bahan (nama_bahan, satuan, jumlah, batas_minimum, created_at, updated_at) 
-       VALUES ($1, $2, $3, $4, NOW(), NOW()) 
+      `INSERT INTO bahan (nama_bahan, satuan, jumlah, batas_minimum, gambar, created_at, updated_at) 
+       VALUES ($1, $2, $3, $4, $5, NOW(), NOW()) 
        RETURNING *`,
       [
         nama_bahan.trim(),
         satuan.trim(),
         parseFloat(jumlah) || 0,
         parseFloat(batas_minimum) || 0,
+        gambar || null,
       ]
     );
 
@@ -45,12 +46,15 @@ router.post('/', async (req, res) => {
 router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { nama_bahan, satuan, jumlah, batas_minimum } = req.body;
+    const { nama_bahan, satuan, jumlah, batas_minimum, gambar } = req.body;
 
     const existing = await pool.query('SELECT * FROM bahan WHERE id = $1', [id]);
     if (existing.rows.length === 0) {
       return res.status(404).json({ error: 'Bahan baku tidak ditemukan.' });
     }
+
+    const current = existing.rows[0];
+    const nextGambar = gambar !== undefined ? (gambar || null) : current.gambar;
 
     const updated = await pool.query(
       `UPDATE bahan 
@@ -58,14 +62,16 @@ router.put('/:id', async (req, res) => {
            satuan = COALESCE($2, satuan),
            jumlah = COALESCE($3, jumlah),
            batas_minimum = COALESCE($4, batas_minimum),
+           gambar = $5,
            updated_at = NOW()
-       WHERE id = $5 
+       WHERE id = $6 
        RETURNING *`,
       [
         nama_bahan ? nama_bahan.trim() : null,
         satuan ? satuan.trim() : null,
         jumlah !== undefined ? parseFloat(jumlah) : null,
         batas_minimum !== undefined ? parseFloat(batas_minimum) : null,
+        nextGambar,
         id,
       ]
     );

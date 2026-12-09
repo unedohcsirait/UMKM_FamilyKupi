@@ -17,16 +17,16 @@ router.get('/', async (req, res) => {
 // POST /api/menu
 router.post('/', async (req, res) => {
   try {
-    const { nama_menu, kategori, harga, status } = req.body;
+    const { nama_menu, kategori, harga, status, gambar } = req.body;
     if (!nama_menu || !kategori || harga === undefined) {
       return res.status(400).json({ error: 'Nama menu, kategori, dan harga wajib diisi.' });
     }
 
     const result = await pool.query(
-      `INSERT INTO menu (nama_menu, kategori, harga, status, created_at, updated_at) 
-       VALUES ($1, $2, $3, $4, NOW(), NOW()) 
+      `INSERT INTO menu (nama_menu, kategori, harga, status, gambar, created_at, updated_at) 
+       VALUES ($1, $2, $3, $4, $5, NOW(), NOW()) 
        RETURNING *`,
-      [nama_menu.trim(), kategori, parseInt(harga), status || 'Tersedia']
+      [nama_menu.trim(), kategori, parseInt(harga), status || 'Tersedia', gambar || null]
     );
 
     res.status(201).json(result.rows[0]);
@@ -40,12 +40,15 @@ router.post('/', async (req, res) => {
 router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { nama_menu, kategori, harga, status } = req.body;
+    const { nama_menu, kategori, harga, status, gambar } = req.body;
 
     const existing = await pool.query('SELECT * FROM menu WHERE id = $1', [id]);
     if (existing.rows.length === 0) {
       return res.status(404).json({ error: 'Menu tidak ditemukan.' });
     }
+
+    const current = existing.rows[0];
+    const nextGambar = gambar !== undefined ? (gambar || null) : current.gambar;
 
     const updated = await pool.query(
       `UPDATE menu 
@@ -53,14 +56,16 @@ router.put('/:id', async (req, res) => {
            kategori = COALESCE($2, kategori),
            harga = COALESCE($3, harga),
            status = COALESCE($4, status),
+           gambar = $5,
            updated_at = NOW()
-       WHERE id = $5 
+       WHERE id = $6 
        RETURNING *`,
       [
         nama_menu ? nama_menu.trim() : null,
         kategori || null,
         harga !== undefined ? parseInt(harga) : null,
         status || null,
+        nextGambar,
         id,
       ]
     );

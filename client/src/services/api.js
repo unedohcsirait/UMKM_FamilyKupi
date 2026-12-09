@@ -141,6 +141,12 @@ export const api = {
     getSummary: () => request('/dashboard', { method: 'GET' }),
     getGrafik: () => request('/dashboard/grafik', { method: 'GET' }),
     getMenuTerlaris: () => request('/dashboard/menu-terlaris', { method: 'GET' }),
+    getBanner: () => request('/dashboard/banner', { method: 'GET' }),
+    updateBanner: (banner_image) =>
+      request('/dashboard/banner', {
+        method: 'PUT',
+        body: JSON.stringify({ banner_image }),
+      }),
   },
 
   // Rekap

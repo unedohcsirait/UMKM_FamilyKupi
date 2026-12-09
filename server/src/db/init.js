@@ -26,9 +26,14 @@ export async function initDatabase() {
         kategori VARCHAR(50) NOT NULL,
         harga INTEGER NOT NULL,
         status VARCHAR(50) DEFAULT 'Tersedia' NOT NULL,
+        gambar TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
       );
+    `);
+
+    await client.query(`
+      ALTER TABLE menu ADD COLUMN IF NOT EXISTS gambar TEXT;
     `);
 
     // 3. Table bahan
@@ -39,9 +44,14 @@ export async function initDatabase() {
         satuan VARCHAR(50) NOT NULL,
         jumlah NUMERIC(10, 2) DEFAULT 0 NOT NULL,
         batas_minimum NUMERIC(10, 2) DEFAULT 0 NOT NULL,
+        gambar TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
       );
+    `);
+
+    await client.query(`
+      ALTER TABLE bahan ADD COLUMN IF NOT EXISTS gambar TEXT;
     `);
 
     // 4. Table pesanan
@@ -88,6 +98,15 @@ export async function initDatabase() {
         keterangan VARCHAR(255) NOT NULL,
         jumlah INTEGER NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+      );
+    `);
+
+    // 8. Table app_settings
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS app_settings (
+        key VARCHAR(100) PRIMARY KEY,
+        value TEXT,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
       );
     `);
 

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { 
   Receipt, 
   ArrowDownLeft, 
@@ -9,7 +9,13 @@ import {
   CheckCircle2, 
   Clock, 
   ChevronRight,
-  TrendingDown
+  TrendingDown,
+  Camera,
+  Package,
+  UtensilsCrossed,
+  X,
+  RotateCcw,
+  Image as ImageIcon
 } from 'lucide-react';
 import { 
   ResponsiveContainer, 
@@ -28,9 +34,67 @@ import {
 } from 'recharts';
 import { useStore } from '../context/StoreContext';
 import { formatRupiah, formatTanggal, toISODate } from '../utils/formatters';
+import ImageUploader, { ImagePreviewModal } from '../components/ImageUploader';
+import toast from 'react-hot-toast';
+
+const DEFAULT_BANNER_URL = '/warung_hero.webp';
+
+const SafeThumb = ({ src, alt, fallbackIcon: FallbackIcon = ImageIcon, className = 'w-9 h-9 rounded-lg' }) => {
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
+  if (src && !hasError) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        onError={() => setHasError(true)}
+        className={`object-cover bg-amber-50 flex-shrink-0 ${className}`}
+      />
+    );
+  }
+
+  return (
+    <div className={`bg-amber-100/70 text-[#8C5A2B] flex items-center justify-center flex-shrink-0 ${className}`}>
+      <FallbackIcon className="w-4 h-4" />
+    </div>
+  );
+};
 
 const DashboardPage = ({ onNavigate }) => {
-  const { pesanan, pemasukan, pengeluaran, bahan, menu } = useStore();
+  const { pesanan, pemasukan, pengeluaran, bahan, menu, dashboardBanner, updateDashboardBanner } = useStore();
+
+  const [isBannerModalOpen, setIsBannerModalOpen] = useState(false);
+  const [bannerDraft, setBannerDraft] = useState(null);
+  const [isSavingBanner, setIsSavingBanner] = useState(false);
+  const [bannerLoadError, setBannerLoadError] = useState(false);
+  const [previewData, setPreviewData] = useState(null);
+
+  const activeBannerSrc = dashboardBanner || DEFAULT_BANNER_URL;
+
+  useEffect(() => {
+    setBannerLoadError(false);
+  }, [activeBannerSrc]);
+
+  const handleOpenBannerModal = () => {
+    setBannerDraft(dashboardBanner || null);
+    setIsBannerModalOpen(true);
+  };
+
+  const handleSaveBanner = async (e) => {
+    e.preventDefault();
+    setIsSavingBanner(true);
+    try {
+      await updateDashboardBanner(bannerDraft || null);
+      toast.success(bannerDraft ? 'Foto banner warung berhasil diperbarui!' : 'Banner dikembalikan ke foto default.');
+      setIsBannerModalOpen(false);
+    } finally {
+      setIsSavingBanner(false);
+    }
+  };
 
   const todayStr = toISODate(new Date());
 
@@ -95,7 +159,18 @@ const DashboardPage = ({ onNavigate }) => {
     return days;
   }, [pesanan, pemasukan, pengeluaran]);
 
-  // 3. Top 5 Menu Terlaris (Pie Chart)
+  // Lookup map for menu images and details
+  const menuLookup = useMemo(() => {
+    const map = {};
+    menu.forEach((m) => {
+      if (m.nama_menu) {
+        map[m.nama_menu.trim().toLowerCase()] = m;
+      }
+    });
+    return map;
+  }, [menu]);
+
+  // 3. Top 5 Menu Terlaris (Pie Chart + Thumbnails)
   const topMenusData = useMemo(() => {
     const counts = {};
     pesanan.forEach((order) => {
@@ -107,12 +182,42 @@ const DashboardPage = ({ onNavigate }) => {
     });
 
     const sorted = Object.entries(counts)
-      .map(([name, value]) => ({ name, value }))
+      .map(([name, value]) => {
+        const matched = menuLookup[name.trim().toLowerCase()];
+        return {
+          name,
+          value,
+          gambar: matched?.gambar || null,
+        };
+      })
       .sort((a, b) => b.value - a.value)
       .slice(0, 5);
 
     return sorted;
-  }, [pesanan]);
+  }, [pesanan, menuLookup]);
+
+  // Showcase 6 Menu Unggulan (prioritaskan menu terlaris yang masih Tersedia)
+  const featuredMenus = useMemo(() => {
+    const available = menu.filter((m) => m.status === 'Tersedia');
+    const orderCounts = {};
+    pesanan.forEach((order) => {
+      if (order.status !== 'Dibatalkan' && order.items) {
+        order.items.forEach((item) => {
+          const key = (item.nama_menu || '').trim().toLowerCase();
+          orderCounts[key] = (orderCounts[key] || 0) + Number(item.qty || 1);
+        });
+      }
+    });
+
+    return [...available]
+      .sort((a, b) => {
+        const countA = orderCounts[(a.nama_menu || '').trim().toLowerCase()] || 0;
+        const countB = orderCounts[(b.nama_menu || '').trim().toLowerCase()] || 0;
+        if (countB !== countA) return countB - countA;
+        return (a.id || 0) - (b.id || 0);
+      })
+      .slice(0, 6);
+  }, [menu, pesanan]);
 
   const PIE_COLORS = ['#E8913A', '#22C55E', '#3B82F6', '#8B5CF6', '#EC4899'];
 
@@ -130,23 +235,53 @@ const DashboardPage = ({ onNavigate }) => {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-black text-[#4A2C0A] tracking-tight">
-            Dashboard Operasional Warung
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-            Ringkasan performa digital twin Warung Bu Maya hari ini ({formatTanggal(todayStr)})
-          </p>
-        </div>
-        <div className="flex items-center space-x-2">
-          <button
-            onClick={() => onNavigate('pesanan')}
-            className="px-4 py-2 bg-[#E8913A] hover:bg-[#D57C26] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition-colors flex items-center space-x-1.5"
-          >
-            <span>+ Buat Pesanan Baru</span>
-          </button>
+      {/* Banner Hero Warung */}
+      <div className="relative rounded-3xl overflow-hidden min-h-[190px] sm:min-h-[215px] shadow-md border border-amber-200 bg-gradient-to-br from-[#4A2C0A] via-[#694115] to-[#E8913A]">
+        {!bannerLoadError && (
+          <img
+            src={activeBannerSrc}
+            alt="Warung Bu Maya"
+            onError={() => setBannerLoadError(true)}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#3A2107]/90 via-[#4A2C0A]/70 to-[#4A2C0A]/35" />
+
+        <div className="relative z-10 p-5 sm:p-7 h-full flex flex-col justify-between gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-black/35 backdrop-blur-sm border border-white/15 text-[11px] font-bold text-amber-200 tracking-wide">
+              <Coffee className="w-3.5 h-3.5 text-[#E8913A]" />
+              <span>Warung Bu Maya • Ngopi • Makan • Santai</span>
+            </span>
+
+            <button
+              type="button"
+              onClick={handleOpenBannerModal}
+              className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white text-xs font-semibold transition-colors inline-flex items-center space-x-1.5"
+            >
+              <Camera className="w-3.5 h-3.5 text-amber-300" />
+              <span>Ganti Foto Banner</span>
+            </button>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight drop-shadow-sm">
+                Dashboard Operasional Warung
+              </h1>
+              <p className="text-xs sm:text-sm text-amber-100/90 mt-1">
+                Ringkasan performa digital twin Warung Bu Maya hari ini ({formatTanggal(todayStr)})
+              </p>
+            </div>
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => onNavigate('pesanan')}
+                className="px-4 py-2.5 bg-[#E8913A] hover:bg-[#D57C26] text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/20 transition-colors flex items-center space-x-1.5"
+              >
+                <span>+ Buat Pesanan Baru</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -240,26 +375,60 @@ const DashboardPage = ({ onNavigate }) => {
 
       {/* Warning Alert Banner jika ada stok menipis */}
       {lowStockItems.length > 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
-          <div className="flex items-start space-x-3">
-            <div className="p-2 bg-amber-100 rounded-xl text-amber-700 flex-shrink-0">
-              <AlertTriangle className="w-5 h-5" />
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3 shadow-sm">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-start space-x-3">
+              <div className="p-2 bg-amber-100 rounded-xl text-amber-700 flex-shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-amber-900">
+                  Peringatan Stok Warung: {lowStockItems.length} Bahan Mendekati Batas Minimum!
+                </h4>
+                <p className="text-xs text-amber-800/80 mt-0.5">
+                  Segera cek dan lakukan restock bahan baku dapur berikut.
+                </p>
+              </div>
             </div>
-            <div>
-              <h4 className="text-sm font-bold text-amber-900">
-                Peringatan Stok Warung: {lowStockItems.length} Bahan Mendekati Batas Minimum!
-              </h4>
-              <p className="text-xs text-amber-800/80 mt-0.5">
-                {lowStockItems.map((b) => `${b.nama_bahan} (${b.jumlah} ${b.satuan})`).join(', ')}
-              </p>
-            </div>
+            <button
+              onClick={() => onNavigate('stok')}
+              className="self-end md:self-center px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap"
+            >
+              Lihat Modul Stok &rarr;
+            </button>
           </div>
-          <button
-            onClick={() => onNavigate('stok')}
-            className="self-end md:self-center px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap"
-          >
-            Lihat Modul Stok &rarr;
-          </button>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {lowStockItems.map((b) => (
+              <div
+                key={b.id}
+                onClick={() =>
+                  b.gambar
+                    ? setPreviewData({
+                        imageUrl: b.gambar,
+                        title: `${b.nama_bahan} (${b.jumlah} ${b.satuan})`,
+                        targetPage: 'stok',
+                        editLabel: 'Kelola di Stok Bahan',
+                      })
+                    : onNavigate('stok')
+                }
+                className="flex items-center space-x-2.5 p-2 bg-white/90 hover:bg-white rounded-xl border border-amber-200/80 cursor-pointer transition-all shadow-sm"
+              >
+                <SafeThumb
+                  src={b.gambar}
+                  alt={b.nama_bahan}
+                  fallbackIcon={Package}
+                  className="w-9 h-9 rounded-lg border border-amber-300"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-[#4A2C0A] truncate">{b.nama_bahan}</p>
+                  <p className="text-[11px] font-semibold text-amber-700">
+                    Sisa: {b.jumlah} {b.satuan}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -347,18 +516,40 @@ const DashboardPage = ({ onNavigate }) => {
             </ResponsiveContainer>
           </div>
 
-          {/* Legend Items */}
-          <div className="space-y-1.5 pt-2 border-t border-gray-100">
+          {/* Legend Items with Menu Thumbnails */}
+          <div className="space-y-2 pt-3 border-t border-gray-100">
             {topMenusData.map((item, idx) => (
-              <div key={item.name} className="flex items-center justify-between text-xs">
-                <div className="flex items-center space-x-2 truncate">
+              <div key={item.name} className="flex items-center justify-between text-xs gap-2">
+                <div className="flex items-center space-x-2 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      item.gambar
+                        ? setPreviewData({
+                            imageUrl: item.gambar,
+                            title: item.name,
+                            targetPage: 'menu',
+                            editLabel: 'Kelola di Daftar Menu',
+                          })
+                        : onNavigate('menu')
+                    }
+                    className="flex-shrink-0 rounded-lg overflow-hidden focus:outline-none focus:ring-2 focus:ring-[#E8913A]"
+                    title={item.gambar ? `Lihat foto ${item.name}` : 'Buka daftar menu'}
+                  >
+                    <SafeThumb
+                      src={item.gambar}
+                      alt={item.name}
+                      fallbackIcon={UtensilsCrossed}
+                      className="w-8 h-8 rounded-lg border border-amber-200"
+                    />
+                  </button>
                   <span 
-                    className="w-3 h-3 rounded-full flex-shrink-0" 
+                    className="w-2.5 h-2.5 rounded-full flex-shrink-0" 
                     style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }} 
                   />
-                  <span className="text-[#4A2C0A] font-medium truncate">{item.name}</span>
+                  <span className="text-[#4A2C0A] font-semibold truncate">{item.name}</span>
                 </div>
-                <span className="font-bold text-gray-700">{item.value} porsi</span>
+                <span className="font-bold text-gray-700 flex-shrink-0">{item.value} porsi</span>
               </div>
             ))}
           </div>
@@ -454,6 +645,145 @@ const DashboardPage = ({ onNavigate }) => {
           </button>
         </div>
       </div>
+
+      {/* Galeri Menu Unggulan Warung */}
+      <div className="bg-white p-5 rounded-2xl border border-amber-100 shadow-sm">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="text-base font-bold text-[#4A2C0A]">Menu Unggulan Warung</h3>
+            <p className="text-xs text-gray-500">Daftar sajian favorit yang tersedia hari ini</p>
+          </div>
+          <button
+            onClick={() => onNavigate('menu')}
+            className="text-xs font-semibold text-[#E8913A] hover:underline whitespace-nowrap"
+          >
+            Kelola Menu &rarr;
+          </button>
+        </div>
+
+        {featuredMenus.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            {featuredMenus.map((item) => (
+              <div
+                key={item.id}
+                onClick={() =>
+                  item.gambar
+                    ? setPreviewData({
+                        imageUrl: item.gambar,
+                        title: `${item.nama_menu} — ${formatRupiah(item.harga)}`,
+                        targetPage: 'menu',
+                        editLabel: 'Edit di Modul Menu',
+                      })
+                    : onNavigate('menu')
+                }
+                className="group cursor-pointer rounded-2xl border border-amber-100 bg-amber-50/30 hover:bg-amber-50/70 hover:border-amber-300 overflow-hidden transition-all shadow-sm hover:shadow-md flex flex-col"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-amber-100/50">
+                  <SafeThumb
+                    src={item.gambar}
+                    alt={item.nama_menu}
+                    fallbackIcon={UtensilsCrossed}
+                    className="w-full h-full rounded-none group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/55 text-white backdrop-blur-sm">
+                    {item.kategori}
+                  </span>
+                </div>
+                <div className="p-2.5 flex-1 flex flex-col justify-between">
+                  <p className="text-xs font-bold text-[#4A2C0A] line-clamp-2 leading-snug">
+                    {item.nama_menu}
+                  </p>
+                  <p className="text-xs font-black text-[#E8913A] mt-1.5">
+                    {formatRupiah(item.harga)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-gray-400 text-center py-4">
+            Belum ada menu tersedia. Tambahkan menu melalui Modul Menu.
+          </p>
+        )}
+      </div>
+
+      {/* Modal Edit Banner Warung */}
+      {isBannerModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
+          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-amber-200 overflow-hidden">
+            <div className="p-5 border-b border-amber-100 bg-[#FFF5E6] flex items-center justify-between">
+              <div className="flex items-center space-x-2.5">
+                <div className="p-2 bg-[#E8913A] text-white rounded-xl">
+                  <Camera className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-[#4A2C0A]">
+                    Edit Foto Banner Warung
+                  </h3>
+                  <p className="text-xs text-gray-500">Upload foto baru atau pakai URL gambar</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBannerModalOpen(false)}
+                className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveBanner} className="p-5 space-y-4">
+              <ImageUploader
+                label="Foto Banner Dashboard"
+                value={bannerDraft}
+                onChange={setBannerDraft}
+                maxDimension={1200}
+              />
+
+              <div className="flex items-center justify-between pt-2 gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setBannerDraft(null)}
+                  className="px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl inline-flex items-center space-x-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset ke Default</span>
+                </button>
+
+                <div className="flex items-center space-x-2 ml-auto">
+                  <button
+                    type="button"
+                    onClick={() => setIsBannerModalOpen(false)}
+                    className="px-4 py-2 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSavingBanner}
+                    className="px-5 py-2 text-xs font-bold text-white bg-[#E8913A] hover:bg-[#D57C26] rounded-xl shadow-md transition-all disabled:opacity-50"
+                  >
+                    {isSavingBanner ? 'Menyimpan...' : 'Simpan Banner'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Lightbox Image Preview Modal */}
+      <ImagePreviewModal
+        imageUrl={previewData?.imageUrl}
+        title={previewData?.title}
+        onClose={() => setPreviewData(null)}
+        editLabel={previewData?.editLabel || 'Kelola Gambar'}
+        onEdit={
+          previewData?.targetPage
+            ? () => onNavigate(previewData.targetPage)
+            : undefined
+        }
+      />
     </div>
   );
 };
