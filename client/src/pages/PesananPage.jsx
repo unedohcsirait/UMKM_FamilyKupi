@@ -223,7 +223,7 @@ const PesananPage = () => {
             Modul Pesanan Warung
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-            Kelola transaksi pesanan pelanggan Warung Bu Maya secara realtime
+            Kelola transaksi pesanan pelanggan Family Kupi secara realtime
           </p>
         </div>
         <button
@@ -420,7 +420,7 @@ const PesananPage = () => {
                 </div>
                 <div>
                   <h3 className="font-extrabold text-lg text-[#4A2C0A]">Buat Pesanan Baru</h3>
-                  <p className="text-xs text-gray-500">Isi data pesanan meja / walk-in Warung Bu Maya</p>
+                  <p className="text-xs text-gray-500">Isi data pesanan meja / walk-in Family Kupi</p>
                 </div>
               </div>
               <button
@@ -594,9 +594,9 @@ const PesananPage = () => {
             {/* Struk Content */}
             <div className="p-6 space-y-4">
               <div className="text-center pb-3 border-b border-dashed border-amber-200">
-                <h4 className="font-black text-lg text-[#4A2C0A]">Warung Bu Maya</h4>
+                <h4 className="font-black text-lg text-[#4A2C0A]">Family Kupi</h4>
                 <p className="text-xs text-[#E8913A] font-semibold">Ngopi • Makan • Santai</p>
-                <p className="text-[11px] text-gray-400 mt-0.5">Pemilik: Bu Maya</p>
+                <p className="text-[11px] text-gray-400 mt-0.5">Pemilik: Family Kupi</p>
               </div>
 
               <div className="text-xs space-y-1">

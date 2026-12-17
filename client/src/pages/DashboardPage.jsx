@@ -240,7 +240,7 @@ const DashboardPage = ({ onNavigate }) => {
         {!bannerLoadError && (
           <img
             src={activeBannerSrc}
-            alt="Warung Bu Maya"
+            alt="Family Kupi"
             onError={() => setBannerLoadError(true)}
             className="absolute inset-0 w-full h-full object-cover"
           />
@@ -251,7 +251,7 @@ const DashboardPage = ({ onNavigate }) => {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-black/35 backdrop-blur-sm border border-white/15 text-[11px] font-bold text-amber-200 tracking-wide">
               <Coffee className="w-3.5 h-3.5 text-[#E8913A]" />
-              <span>Warung Bu Maya • Ngopi • Makan • Santai</span>
+              <span>Family Kupi • Ngopi • Makan • Santai</span>
             </span>
 
             <button
@@ -270,7 +270,7 @@ const DashboardPage = ({ onNavigate }) => {
                 Dashboard Operasional Warung
               </h1>
               <p className="text-xs sm:text-sm text-amber-100/90 mt-1">
-                Ringkasan performa digital twin Warung Bu Maya hari ini ({formatTanggal(todayStr)})
+                Ringkasan performa digital twin Family Kupi hari ini ({formatTanggal(todayStr)})
               </p>
             </div>
             <div className="flex items-center space-x-2">
@@ -441,7 +441,7 @@ const DashboardPage = ({ onNavigate }) => {
               <h3 className="text-base font-bold text-[#4A2C0A]">
                 Pemasukan vs Pengeluaran (7 Hari Terakhir)
               </h3>
-              <p className="text-xs text-gray-500">Perbandingan arus kas harian Warung Bu Maya</p>
+              <p className="text-xs text-gray-500">Perbandingan arus kas harian Family Kupi</p>
             </div>
           </div>
           <div className="h-72 w-full">

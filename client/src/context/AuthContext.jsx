@@ -7,7 +7,18 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('family_kupi_user');
-      return saved ? JSON.parse(saved) : null;
+      if (!saved) return null;
+      const parsed = JSON.parse(saved);
+      if (parsed && (parsed.username === 'bumaya' || parsed.nama === 'Bu Maya')) {
+        const normalized = {
+          ...parsed,
+          username: parsed.username === 'bumaya' ? 'familykupi' : parsed.username,
+          nama: parsed.nama === 'Bu Maya' ? 'Family Kupi' : parsed.nama,
+        };
+        localStorage.setItem('family_kupi_user', JSON.stringify(normalized));
+        return normalized;
+      }
+      return parsed;
     } catch {
       return null;
     }
@@ -45,11 +56,11 @@ export const AuthProvider = ({ children }) => {
       return { success: false, message: 'Gagal login.' };
     } catch (err) {
       // Local fallback for offline demo testing if server is unreachable
-      if (username.trim().toLowerCase() === 'bumaya' && password === 'familykupi123') {
+      if (username.trim().toLowerCase() === 'familykupi' && password === 'familykupi123') {
         const localUser = {
           id: 1,
-          username: 'bumaya',
-          nama: 'Bu Maya',
+          username: 'familykupi',
+          nama: 'Family Kupi',
           role: 'Pemilik Warung',
         };
         setUser(localUser);

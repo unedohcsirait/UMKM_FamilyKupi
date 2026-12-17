@@ -405,6 +405,6 @@ export const initialPengeluaran = [
 ];
 
 export const initialPemasukanManual = [
-  { id: 901, tanggal: '2026-11-13', sumber: 'Lainnya', keterangan: 'Pesanan snack box pengajian tetangga Bu Maya', jumlah: 150000, pesanan_id: null, created_at: '2026-11-13T15:00:00.000Z' },
+  { id: 901, tanggal: '2026-11-13', sumber: 'Lainnya', keterangan: 'Pesanan snack box pengajian tetangga Family Kupi', jumlah: 150000, pesanan_id: null, created_at: '2026-11-13T15:00:00.000Z' },
   { id: 902, tanggal: '2026-11-10', sumber: 'Lainnya', keterangan: 'Tips / sedekah pelanggan rombongan kantor', jumlah: 35000, pesanan_id: null, created_at: '2026-11-10T19:30:00.000Z' },
 ];

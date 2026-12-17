@@ -1,8 +1,8 @@
-# ☕ Digital Twin Warung Bu Maya — Monorepo (Fullstack)
+# ☕ Digital Twin Family Kupi — Monorepo (Fullstack)
 
-> **Sistem Informasi dan Dashboard Digital Twin Operasional UMKM Warung Bu Maya**  
+> **Sistem Informasi dan Dashboard Digital Twin Operasional UMKM Family Kupi**  
 > *Tagline:* Ngopi • Makan • Santai  
-> *Pemilik Warung:* Bu Maya  
+> *Pemilik Warung:* Family Kupi  
 
 Aplikasi sistem informasi monorepo lengkap terdiri dari antarmuka React (`/client`) dan REST API Node.js Express (`/server`) yang terhubung langsung ke database cloud **Neon Serverless PostgreSQL**.
 
@@ -126,10 +126,10 @@ Buka browser Anda dan akses: **`http://localhost:5173`**
 
 | Field | Kredensial |
 |---|---|
-| **Username Default** | `bumaya` |
+| **Username Default** | `familykupi` |
 | **Password Default** | `familykupi123` |
 
-> 💡 **Kemudahan Login:** Di halaman login terdapat tombol kartu **"Akun Default Bu Maya (Klik untuk isi cepat)"** untuk mengisi form secara otomatis.  
+> 💡 **Kemudahan Login:** Di halaman login terdapat tombol kartu **"Akun Default Family Kupi (Klik untuk isi cepat)"** untuk mengisi form secara otomatis.  
 > ⚠️ **Catatan Keamanan:** Tersedia fitur **Ganti Username & Sandi** di dalam aplikasi (klik avatar profil di header atau menu "Ganti Akun & Sandi" di sidebar).
 
 ---

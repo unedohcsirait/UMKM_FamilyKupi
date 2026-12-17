@@ -77,7 +77,7 @@ const Sidebar = ({
             {!isCollapsed && (
               <div className="leading-tight truncate">
                 <h1 className="font-extrabold text-base text-[#4A2C0A] tracking-tight truncate">
-                  Warung Bu Maya
+                  Family Kupi
                 </h1>
                 <p className="text-[11px] font-medium text-[#E8913A] tracking-wide truncate">
                   Ngopi • Makan • Santai
@@ -150,9 +150,9 @@ const Sidebar = ({
           {/* Logout */}
           <button
             onClick={() => {
-              if (window.confirm('Yakin ingin keluar dari sistem Warung Bu Maya?')) {
+              if (window.confirm('Yakin ingin keluar dari sistem Family Kupi?')) {
                 logout();
-                toast.success('Sampai jumpa Bu Maya!');
+                toast.success('Sampai jumpa Family Kupi!');
               }
             }}
             title={isCollapsed ? 'Logout' : undefined}

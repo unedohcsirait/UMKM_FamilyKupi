@@ -53,7 +53,7 @@ router.post('/logout', (req, res) => {
       return res.status(500).json({ error: 'Gagal mengakhiri sesi login.' });
     }
     res.clearCookie('connect.sid');
-    res.json({ message: 'Logout berhasil! Sampai jumpa Bu Maya.' });
+    res.json({ message: 'Logout berhasil! Sampai jumpa Family Kupi.' });
   });
 });
 

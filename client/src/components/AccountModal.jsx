@@ -18,8 +18,8 @@ const AccountModal = ({ isOpen, onClose }) => {
 
   useEffect(() => {
     if (user) {
-      setNama(user.nama || 'Bu Maya');
-      setUsername(user.username || 'bumaya');
+      setNama(user.nama || 'Family Kupi');
+      setUsername(user.username || 'familykupi');
     }
     setCurrentPassword('');
     setNewPassword('');
@@ -89,7 +89,7 @@ const AccountModal = ({ isOpen, onClose }) => {
               <h3 className="font-extrabold text-base text-[#4A2C0A]">
                 Ganti Username & Kata Sandi
               </h3>
-              <p className="text-xs text-gray-500">Kelola akun pemilik Warung Bu Maya</p>
+              <p className="text-xs text-gray-500">Kelola akun pemilik Family Kupi</p>
             </div>
           </div>
           <button
@@ -115,7 +115,7 @@ const AccountModal = ({ isOpen, onClose }) => {
                 type="text"
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
-                placeholder="Contoh: Bu Maya"
+                placeholder="Contoh: Family Kupi"
                 className="w-full pl-10 pr-4 py-2.5 bg-amber-50/40 border border-amber-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E8913A] focus:bg-white text-[#4A2C0A]"
                 required
               />
@@ -135,7 +135,7 @@ const AccountModal = ({ isOpen, onClose }) => {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))}
-                placeholder="Contoh: bumaya"
+                placeholder="Contoh: familykupi"
                 className="w-full pl-10 pr-4 py-2.5 bg-amber-50/40 border border-amber-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#E8913A] focus:bg-white text-[#4A2C0A]"
                 required
               />

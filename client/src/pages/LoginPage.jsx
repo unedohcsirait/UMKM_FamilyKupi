@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 
 const LoginPage = () => {
   const { login } = useAuth();
-  const [username, setUsername] = useState('bumaya');
+  const [username, setUsername] = useState('familykupi');
   const [password, setPassword] = useState('familykupi123');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -26,7 +26,7 @@ const LoginPage = () => {
       const res = await login(username, password);
       setLoading(false);
       if (res && res.success) {
-        toast.success(res.message || 'Selamat Datang, Bu Maya! Selamat bertransaksi.');
+        toast.success(res.message || 'Selamat Datang, Family Kupi! Selamat bertransaksi.');
       } else {
         const errorText = res?.message || 'Username atau password salah! Silakan coba lagi.';
         setErrorMessage(errorText);
@@ -41,10 +41,10 @@ const LoginPage = () => {
   };
 
   const setDemoCredentials = () => {
-    setUsername('bumaya');
+    setUsername('familykupi');
     setPassword('familykupi123');
     setErrorMessage('');
-    toast.success('Kredensial demo Bu Maya terisi!');
+    toast.success('Kredensial demo Family Kupi terisi!');
   };
 
   return (
@@ -61,7 +61,7 @@ const LoginPage = () => {
             <Coffee className="w-7 h-7" />
           </div>
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-[#FFF5E6]">Warung Bu Maya</h1>
+            <h1 className="text-2xl font-black tracking-tight text-[#FFF5E6]">Family Kupi</h1>
             <p className="text-xs font-semibold text-amber-200 tracking-wider">NGOPI • MAKAN • SANTAI</p>
           </div>
         </div>
@@ -71,7 +71,7 @@ const LoginPage = () => {
           <div className="relative h-44 sm:h-52 w-full rounded-xl overflow-hidden mb-4 border border-white/20">
             <img 
               src="/observasi_wawancara.jpg" 
-              alt="Observasi Wawancara Warung Bu Maya" 
+              alt="Observasi Wawancara Family Kupi" 
               className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500"
               onError={(e) => {
                 e.target.style.display = 'none';
@@ -79,7 +79,7 @@ const LoginPage = () => {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-4">
               <span className="text-xs font-medium text-amber-100 bg-[#E8913A]/80 px-2.5 py-1 rounded-full backdrop-blur-sm">
-                📍 UMKM Warung Makan Bu Maya
+                📍 UMKM Family Kupi
               </span>
             </div>
           </div>
@@ -87,13 +87,13 @@ const LoginPage = () => {
             Sistem Informasi & Digital Twin Operasional
           </h2>
           <p className="text-xs sm:text-sm text-amber-100/80 mt-2 leading-relaxed">
-            Pantau arus pesanan, ketersediaan stok bahan baku, pemasukan harian, dan ringkasan laba usaha Warung Bu Maya dalam satu dashboard modern dan terintegrasi.
+            Pantau arus pesanan, ketersediaan stok bahan baku, pemasukan harian, dan ringkasan laba usaha Family Kupi dalam satu dashboard modern dan terintegrasi.
           </p>
         </div>
 
         {/* Footer info */}
         <div className="relative z-10 text-xs text-amber-200/70">
-          <p>© 2026 Digital Twin Warung Bu Maya — Tim Pengembang Kelompok 19</p>
+          <p>© 2026 Digital Twin Family Kupi — Tim Pengembang Kelompok 19</p>
         </div>
       </div>
 
@@ -109,7 +109,7 @@ const LoginPage = () => {
               Masuk Dashboard
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              Silakan masukkan akun Anda untuk mengelola Warung Bu Maya.
+              Silakan masukkan akun Anda untuk mengelola Family Kupi.
             </p>
           </div>
 
@@ -119,11 +119,11 @@ const LoginPage = () => {
             className="cursor-pointer bg-[#FFF5E6] hover:bg-[#FEEAD4] border border-amber-200 rounded-2xl p-3.5 transition-colors text-left"
           >
             <p className="text-xs font-semibold text-[#8C5A2B] flex items-center justify-between">
-              <span>Akun Default Bu Maya (Klik untuk isi cepat):</span>
+              <span>Akun Default Family Kupi (Klik untuk isi cepat):</span>
               <span className="text-[11px] underline text-[#E8913A]">Auto-fill</span>
             </p>
             <div className="mt-1.5 flex items-center justify-between text-xs text-[#4A2C0A] font-mono bg-white/70 px-2.5 py-1 rounded-lg">
-              <span>User: <strong className="font-bold">bumaya</strong></span>
+              <span>User: <strong className="font-bold">familykupi</strong></span>
               <span>Pass: <strong className="font-bold">familykupi123</strong></span>
             </div>
           </div>
@@ -192,7 +192,7 @@ const LoginPage = () => {
           </form>
 
           <div className="pt-2 text-center text-xs text-gray-400">
-            Warung Bu Maya • Ngopi • Makan • Santai
+            Family Kupi • Ngopi • Makan • Santai
           </div>
         </div>
       </div>

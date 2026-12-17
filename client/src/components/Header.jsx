@@ -17,7 +17,7 @@ const Header = ({ setIsMobileOpen, onOpenStokTab, onOpenAccountModal }) => {
   const todayStr = formatTanggalLengkap(time);
   const timeStr = time.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
 
-  const initials = (user?.nama || 'Bu Maya')
+  const initials = (user?.nama || 'Family Kupi')
     .split(' ')
     .map((w) => w[0])
     .slice(0, 2)
@@ -39,7 +39,7 @@ const Header = ({ setIsMobileOpen, onOpenStokTab, onOpenAccountModal }) => {
         <div>
           <div className="flex items-center space-x-2">
             <h2 className="text-base sm:text-lg font-bold text-[#4A2C0A] leading-tight">
-              Halo, {user?.nama || 'Bu Maya'} 👋
+              Halo, {user?.nama || 'Family Kupi'} 👋
             </h2>
             <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-ping"></span>
@@ -81,9 +81,9 @@ const Header = ({ setIsMobileOpen, onOpenStokTab, onOpenAccountModal }) => {
           </div>
           <div className="text-left leading-tight hidden sm:block">
             <p className="text-xs font-bold text-[#4A2C0A] group-hover:text-[#E8913A] transition-colors">
-              {user?.nama || 'Bu Maya'}
+              {user?.nama || 'Family Kupi'}
             </p>
-            <p className="text-[10px] text-[#8C5A2B]">@{user?.username || 'bumaya'} • Ganti Sandi</p>
+            <p className="text-[10px] text-[#8C5A2B]">@{user?.username || 'familykupi'} • Ganti Sandi</p>
           </div>
           <KeyRound className="w-3.5 h-3.5 text-[#E8913A] ml-1 opacity-70 group-hover:opacity-100" />
         </button>

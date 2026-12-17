@@ -4,20 +4,33 @@ import { pool } from './connection.js';
 export async function seedDatabase() {
   const client = await pool.connect();
   try {
-    console.log('🌱 Memulai proses seeding data Warung Bu Maya ke Neon PostgreSQL...');
+    console.log('🌱 Memulai proses seeding data Family Kupi ke Neon PostgreSQL...');
     await client.query('BEGIN');
 
-    // 1. Seed User (Bu Maya)
-    const existingUser = await client.query('SELECT id FROM users WHERE username = $1', ['bumaya']);
+    // 1. Seed User (Family Kupi)
+    const existingUser = await client.query('SELECT id FROM users WHERE username = $1', ['familykupi']);
     if (existingUser.rows.length === 0) {
-      const hashedPassword = await bcrypt.hash('familykupi123', 10);
-      await client.query(
-        'INSERT INTO users (username, password, nama) VALUES ($1, $2, $3)',
-        ['bumaya', hashedPassword, 'Bu Maya']
-      );
-      console.log('👤 User "bumaya" berhasil dibuat.');
+      const legacyUser = await client.query('SELECT id FROM users WHERE username = $1', ['bumaya']);
+      if (legacyUser.rows.length > 0) {
+        await client.query(
+          'UPDATE users SET username = $1, nama = $2 WHERE username = $3',
+          ['familykupi', 'Family Kupi', 'bumaya']
+        );
+        console.log('👤 User "bumaya" dimigrasi menjadi "familykupi".');
+      } else {
+        const hashedPassword = await bcrypt.hash('familykupi123', 10);
+        await client.query(
+          'INSERT INTO users (username, password, nama) VALUES ($1, $2, $3)',
+          ['familykupi', hashedPassword, 'Family Kupi']
+        );
+        console.log('👤 User "familykupi" berhasil dibuat.');
+      }
     } else {
-      console.log('👤 User "bumaya" sudah ada, melewati pembuatan user.');
+      await client.query(
+        'UPDATE users SET nama = $1 WHERE username = $2 AND nama = $3',
+        ['Family Kupi', 'familykupi', 'Bu Maya']
+      );
+      console.log('👤 User "familykupi" sudah ada, melewati pembuatan user.');
     }
 
     // 2. Seed Menu
@@ -382,13 +395,17 @@ export async function seedDatabase() {
     if (parseInt(pemasukanManualCount.rows[0].count) === 0) {
       await client.query(
         'INSERT INTO pemasukan (tanggal, sumber, keterangan, jumlah, pesanan_id) VALUES ($1, $2, $3, $4, NULL)',
-        ['2026-11-15', 'Lainnya', 'Pesanan snack box pengajian tetangga Bu Maya', 150000]
+        ['2026-11-15', 'Lainnya', 'Pesanan snack box pengajian tetangga Family Kupi', 150000]
       );
       await client.query(
         'INSERT INTO pemasukan (tanggal, sumber, keterangan, jumlah, pesanan_id) VALUES ($1, $2, $3, $4, NULL)',
         ['2026-11-12', 'Lainnya', 'Tips / sedekah pelanggan rombongan kantor', 35000]
       );
       console.log('💰 2 pemasukan manual berhasil di-seed.');
+    } else {
+      await client.query(
+        "UPDATE pemasukan SET keterangan = REPLACE(keterangan, 'Bu Maya', 'Family Kupi') WHERE keterangan ILIKE '%Bu Maya%'"
+      );
     }
 
     await client.query('COMMIT');
